@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad-Link Pro Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow-x: hidden; }
+        .timer-progress {
+            transition: stroke-dashoffset 1s linear;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #blog-frame {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans">
+
+    <!-- BAGIAN 1: UI GENERATOR -->
+    <div id="generator-ui" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-md border border-slate-200 fade-in">
+            <div class="flex items-center mb-8">
+                <div class="bg-emerald-500 p-3 rounded-2xl mr-4 shadow-lg shadow-emerald-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-slate-800 tracking-tight">Ad-Link Pro</h1>
+                    <p class="text-xs text-slate-500 font-medium">Generator Iklan Pop-Up</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl">
+                    <p class="text-[11px] text-blue-800 leading-relaxed">
+                        <strong>CATATAN:</strong> Link hasil generate di sini hanya bisa dicoba di tab yang sama. Untuk disebar ke orang lain, simpan kode ini di <b>GitHub Pages</b> atau <b>Vercel</b>.
+                    </p>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 ml-1 uppercase tracking-wider">Link Blog Utama</label>
+                    <input type="url" id="targetUrl" placeholder="https://bloganda.com" 
+                        class="w-full px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 focus:outline-none transition-all text-sm">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 ml-1 uppercase tracking-wider">Link Gambar Iklan (URL)</label>
+                    <input type="url" id="imageUrl" placeholder="https://web.com/promo.jpg" 
+                        class="w-full px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 focus:outline-none transition-all text-sm">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 ml-1 uppercase tracking-wider">Link Toko (Shopee/Tokopedia)</label>
+                    <input type="url" id="adRedirect" placeholder="https://tokopedia.link/anda" 
+                        class="w-full px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 focus:outline-none transition-all text-sm">
+                </div>
+
+                <button onclick="generateLink()" 
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-2xl shadow-xl shadow-emerald-100 transition-all transform active:scale-95 text-lg mt-2">
+                    BUAT LINK SEKARANG
+                </button>
+            </div>
+
+            <div id="result-box" class="mt-8 p-5 bg-slate-900 rounded-3xl hidden fade-in">
+                <p class="text-[10px] font-black text-emerald-400 uppercase mb-3 tracking-widest">Link Berhasil Dibuat:</p>
+                <div id="finalLink" class="text-xs text-slate-300 break-all mb-4 font-mono leading-relaxed bg-slate-800 p-3 rounded-xl border border-slate-700 min-h-[50px]"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="copyLink()" class="bg-white text-slate-900 font-bold py-3 rounded-xl hover:bg-emerald-50 transition-colors flex items-center justify-center gap-2 text-xs">
+                        SALIN LINK
+                    </button>
+                    <button onclick="testLink()" class="bg-emerald-500 text-white font-bold py-3 rounded-xl hover:bg-emerald-600 transition-colors flex items-center justify-center gap-2 text-xs">
+                        TES SEKARANG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAGIAN 2: UI VIEW -->
+    <div id="viewer-ui" class="hidden h-screen w-screen relative overflow-hidden">
+        <div id="ad-overlay" class="fixed inset-0 bg-slate-950/95 z-[9999] flex items-center justify-center p-6 transition-opacity duration-500">
+            <div class="bg-white rounded-[2rem] overflow-hidden shadow-2xl max-w-sm w-full relative border border-slate-200">
+                <div class="absolute top-5 right-5 z-20">
+                    <div class="relative flex items-center justify-center bg-white/90 backdrop-blur rounded-full p-1 shadow-md">
+                        <svg class="w-12 h-12 transform -rotate-90">
+                            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="4" fill="transparent" class="text-slate-100" />
+                            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="4" fill="transparent" stroke-dasharray="132" stroke-dashoffset="0" id="progress-circle" class="text-emerald-500 timer-progress" />
+                        </svg>
+                        <span id="seconds" class="absolute text-sm font-black text-slate-800">15</span>
+                    </div>
+                </div>
+
+                <a id="ad-anchor" href="#" target="_blank" class="block group">
+                    <div class="aspect-square bg-slate-100 overflow-hidden relative">
+                        <img id="ad-img" src="" alt="Promo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
+                        <div class="absolute bottom-4 left-0 right-0 text-center">
+                             <span class="bg-white/20 backdrop-blur text-white text-[10px] uppercase tracking-widest px-3 py-1 rounded-full border border-white/30">Pesan Sponsor</span>
+                        </div>
+                    </div>
+                    <div class="p-8 text-center bg-white">
+                        <h3 class="text-2xl font-black text-slate-800 mb-2 leading-tight">Jangan Lewatkan!</h3>
+                        <p class="text-slate-500 text-sm mb-6 font-medium">Klik gambar di atas untuk klaim promo terbatas di toko kami.</p>
+                        <div class="w-full bg-emerald-600 text-white py-4 px-6 rounded-2xl font-black text-sm shadow-xl shadow-emerald-100">
+                            BUKA PROMO SEKARANG
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <iframe id="blog-frame" src=""></iframe>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+
+        function generateLink() {
+            const target = document.getElementById('targetUrl').value.trim();
+            const adImg = document.getElementById('imageUrl').value.trim();
+            const adLnk = document.getElementById('adRedirect').value.trim();
+            
+            if(!target || !adImg) {
+                alert("Harap isi Link Blog dan Link Gambar!");
+                return;
+            }
+
+            const base = window.location.href.split('?')[0].split('#')[0];
+            const final = `${base}?t=${encodeURIComponent(target)}&i=${encodeURIComponent(adImg)}&l=${encodeURIComponent(adLnk)}`;
+            
+            document.getElementById('finalLink').innerText = final;
+            document.getElementById('result-box').classList.remove('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function copyLink() {
+            const text = document.getElementById('finalLink').innerText;
+            navigator.clipboard.writeText(text).then(() => alert("✅ Link berhasil disalin!"));
+        }
+
+        function testLink() {
+            const text = document.getElementById('finalLink').innerText;
+            window.location.href = text; // Membuka di tab yang sama agar bisa bekerja di preview
+        }
+
+        if (urlParams.has('t')) {
+            document.getElementById('generator-ui').classList.add('hidden');
+            document.getElementById('viewer-ui').classList.remove('hidden');
+            
+            const blog = decodeURIComponent(urlParams.get('t'));
+            const img = decodeURIComponent(urlParams.get('i'));
+            const link = decodeURIComponent(urlParams.get('l'));
+
+            document.getElementById('blog-frame').src = blog;
+            document.getElementById('ad-img').src = img;
+            document.getElementById('ad-anchor').href = link || '#';
+
+            let s = 15;
+            const circ = document.getElementById('progress-circle');
+            const total = 132;
+
+            const timerIv = setInterval(() => {
+                s--;
+                document.getElementById('seconds').innerText = s;
+                circ.style.strokeDashoffset = total - (s / 15) * total;
+
+                if (s <= 0) {
+                    clearInterval(timerIv);
+                    const overlay = document.getElementById('ad-overlay');
+                    overlay.classList.add('opacity-0');
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }, 500);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
